@@ -149,12 +149,12 @@
     /* Сворачиваемый чат (скрыт для гостей) */
     #chat-widget {
       position: absolute;
-      top: 12px;
-      right: 12px;
+      bottom: 18px;
+      left: 10px;
       z-index: 920;
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
+      align-items: flex-start;
     }
     #chat-toggle-btn {
       display: inline-flex; align-items: center; gap: 7px;
@@ -738,7 +738,13 @@
     // ================= НАСТРОЙКИ =================
     const SUPABASE_URL = 'https://zzjitqmbhstglzdiampr.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ZEGMRdNI279o7FCqN0B5hw_CTVgCJ4s';
-    const GEOJSON_FILES = ['./buildings.geojson']; // <-- верни сюда свои добавленные файлы пригородов!
+    const GEOJSON_FILES = [
+      './buildings.geojson',
+      './export2.geojson',
+      './drezna.geojson',
+      './likino-dulevo.geojson',
+      './kurovo.geojson'    
+    ];
     const DEFAULT_CITY = 'Орехово-Зуево';
     const DEFAULT_CENTER = [55.8067, 38.9618];
     const CHAT_UI_LIMIT = 150;
