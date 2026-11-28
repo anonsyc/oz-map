@@ -981,9 +981,15 @@
     // ---------- Онлайн-статус (Supabase Realtime Presence) ----------
     function updateOnlineBadges() {
       const names = [...onlineUsers].sort((a, b) => a.localeCompare(b, 'ru'));
-      const tooltip = names.length > 0
-        ? `Онлайн (${onlineTotalCount}): ${names.join(', ')}`
+      const guestCount = Math.max(0, onlineTotalCount - names.length);
+      const parts = [];
+      if (names.length > 0) parts.push(names.join(', '));
+      if (guestCount > 0) parts.push(`гостей: ${guestCount}`);
+
+      const tooltip = parts.length > 0
+        ? `Онлайн (${onlineTotalCount}): ${parts.join(' • ')}`
         : `Сейчас на карте: ${onlineTotalCount}`;
+
       document.getElementById('lb-online-count').textContent = onlineTotalCount;
       document.getElementById('chat-online-count').textContent = onlineTotalCount;
       document.getElementById('lb-online-pill').title = tooltip;
