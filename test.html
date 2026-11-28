@@ -47,22 +47,22 @@
     /* Индикатор онлайна */
     .online-dot {
       width: 7px; height: 7px; border-radius: 50%; background: #22c55e;
-      box-shadow: 0 0 6px rgba(34, 197, 94, 0.85); flex-shrink: 0; display: inline-block;
+      display: inline-block; flex-shrink: 0; box-shadow: 0 0 6px #22c55e;
     }
     .online-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 2px 7px; border-radius: 999px; background: #1e293b; border: 1px solid #334155;
-      font-size: 11px; color: #cbd5e1; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 10.5px; color: #86efac; font-weight: 600;
+      background: rgba(34, 197, 94, 0.14); border: 1px solid rgba(34, 197, 94, 0.35);
+      padding: 1px 6px; border-radius: 999px; white-space: nowrap;
     }
 
-    /* Таблица игроков и фильтр участников слева сверху */
+    /* Таблица игроков и фильтр участников слева поверх карты */
     #leaderboard-panel {
       position: absolute;
       top: 144px;
       left: 10px;
-      width: 262px;
-      max-height: calc(100vh - 510px);
-      min-height: 44px;
+      width: 266px;
+      max-height: calc(100vh - 315px);
       z-index: 880;
       background: rgba(15, 23, 42, 0.92);
       backdrop-filter: blur(8px);
@@ -78,13 +78,10 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      min-height: 0;
-      overflow: hidden;
     }
     #leaderboard-panel.collapsed {
       width: auto;
       padding: 6px 10px;
-      max-height: none;
     }
     #leaderboard-panel.collapsed #lb-body {
       display: none !important;
@@ -119,8 +116,8 @@
     }
     .lb-highlight-row input { margin: 0; accent-color: #22d3ee; cursor: pointer; }
     .lb-list {
-      display: flex; flex-direction: column; gap: 4px; overflow-y: auto;
-      padding-right: 2px; min-height: 0;
+      display: flex; flex-direction: column; gap: 4px; overflow-y: auto; max-height: 280px;
+      padding-right: 2px;
     }
     .lb-row {
       display: flex; align-items: center; gap: 6px; padding: 5px 6px;
@@ -136,114 +133,111 @@
     .lb-rank.r1 { color: #facc15; }
     .lb-rank.r2 { color: #cbd5e1; }
     .lb-rank.r3 { color: #fb923c; }
-    .lb-name {
-      flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      font-weight: 600; color: #f8fafc; cursor: pointer; display: flex; align-items: center; gap: 5px;
+    .lb-name-wrap {
+      flex: 1; min-width: 0; display: flex; align-items: center; gap: 5px; cursor: pointer;
     }
-    .lb-name-txt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .lb-name {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      font-weight: 600; color: #f8fafc;
+    }
     .lb-stats {
       text-align: right; flex-shrink: 0; line-height: 1.15;
     }
     .lb-pct { font-size: 12px; font-weight: 700; color: #4ade80; }
     .lb-cnt { font-size: 10px; color: #94a3b8; }
 
-    /* Чат в левом нижнем углу карты */
-    #chat-panel {
+    /* Сворачиваемый чат (скрыт для гостей) */
+    #chat-widget {
       position: absolute;
-      bottom: 18px;
-      left: 10px;
-      width: 310px;
-      height: 340px;
-      max-height: calc(100vh - 200px);
+      top: 12px;
+      right: 12px;
       z-index: 920;
-      background: rgba(15, 23, 42, 0.94);
-      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    #chat-toggle-btn {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 13px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.94); backdrop-filter: blur(8px);
+      border: 1px solid #475569; color: #f8fafc; font-size: 12px; font-weight: 700;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    #chat-toggle-btn:hover { border-color: #60a5fa; }
+    .chat-unread-badge {
+      background: #ef4444; color: #fff; font-size: 11px; font-weight: 800;
+      padding: 1px 6px; border-radius: 999px; min-width: 19px; text-align: center;
+    }
+    #chat-box {
+      width: 340px;
+      height: min(440px, calc(100vh - 230px));
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(10px);
       border: 1px solid #475569;
       border-radius: 10px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
-    #chat-panel.collapsed {
-      width: auto;
-      height: auto;
-      border-radius: 999px;
-      cursor: pointer;
-    }
-    #chat-panel.collapsed #chat-body {
-      display: none !important;
-    }
-    .chat-head {
+    .chat-header {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 10px; background: rgba(30, 41, 59, 0.9);
-      border-bottom: 1px solid #334155; user-select: none;
-    }
-    #chat-panel.collapsed .chat-head {
-      border-bottom: none; padding: 7px 12px;
-    }
-    .chat-head-left {
-      display: flex; align-items: center; gap: 7px; min-width: 0;
-    }
-    .chat-title { font-size: 12.5px; font-weight: 700; color: #f8fafc; white-space: nowrap; }
-    .chat-unread-badge {
-      background: #dc2626; color: #fff; font-size: 11px; font-weight: 800;
-      padding: 1px 7px; border-radius: 999px; min-width: 20px; text-align: center;
-    }
-    #chat-body {
-      flex: 1; min-height: 0; display: flex; flex-direction: column;
+      padding: 8px 10px; background: #1e293b; border-bottom: 1px solid #334155;
     }
     .chat-messages {
-      flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px;
-      display: flex; flex-direction: column; gap: 7px;
+      flex: 1; overflow-y: auto; padding: 10px;
+      display: flex; flex-direction: column; gap: 8px;
     }
     .chat-msg {
       background: #1e293b; border: 1px solid #334155; border-radius: 8px;
-      padding: 6px 8px; font-size: 12px; line-height: 1.35; word-break: break-word;
+      padding: 7px 9px; font-size: 12.5px; line-height: 1.35;
+      word-break: break-word;
     }
     .chat-msg.mine {
-      background: #13253b; border-color: #2563eb;
+      background: #13253b; border-color: #1d4ed8;
     }
     .chat-msg-head {
-      display: flex; justify-content: space-between; align-items: baseline; gap: 6px;
-      margin-bottom: 3px; font-size: 10.5px; color: #94a3b8;
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      margin-bottom: 3px; font-size: 11px; color: #94a3b8;
     }
-    .chat-msg-user { font-weight: 700; color: #f8fafc; }
-    .chat-msg.mine .chat-msg-user { color: #93c5fd; }
-    .chat-msg-text { color: #e2e8f0; white-space: pre-wrap; }
+    .chat-msg-user {
+      font-weight: 700; color: #f8fafc; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .chat-msg-body {
+      color: #e2e8f0; white-space: pre-wrap;
+    }
     .chat-link {
       color: #60a5fa; text-decoration: underline; word-break: break-all;
     }
     .chat-link:hover { color: #93c5fd; }
-    .chat-bldg-chip {
-      display: inline-flex; align-items: center; gap: 5px;
-      margin-top: 3px; margin-bottom: 2px; padding: 4px 8px; border-radius: 6px;
-      background: #0f172a; border: 1px solid #3b82f6; color: #93c5fd;
-      font-size: 11.5px; font-weight: 600; cursor: pointer; text-align: left; max-width: 100%;
+    .chat-img-wrap {
+      display: block; margin-top: 6px;
     }
-    .chat-bldg-chip:hover { background: #1d4ed8; color: #fff; }
-    .chat-bldg-chip span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
+    .chat-img-preview {
+      max-width: 100%; max-height: 170px; border-radius: 6px;
+      border: 1px solid #475569; display: block; object-fit: cover;
+    }
+    .chat-pin-btn {
+      margin-top: 5px; display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 8px; border-radius: 6px; background: #0f172a;
+      border: 1px solid #3b82f6; color: #93c5fd; font-size: 11.5px; font-weight: 600;
+      text-align: left; max-width: 100%;
+    }
+    .chat-pin-btn:hover { background: #1d4ed8; color: #fff; }
+    .chat-pin-text {
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
     .chat-attach-bar {
-      padding: 5px 8px; background: #132038; border-top: 1px solid #334155;
+      padding: 5px 9px; background: #13253b; border-top: 1px solid #334155;
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      font-size: 11px; color: #93c5fd;
-    }
-    .chat-attach-label {
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600;
+      font-size: 11.5px; color: #93c5fd;
     }
     .chat-input-wrap {
-      padding: 7px 8px; border-top: 1px solid #334155; background: rgba(15, 23, 42, 0.96);
-      display: flex; flex-direction: column; gap: 4px;
+      padding: 8px; background: #1e293b; border-top: 1px solid #334155;
+      display: flex; flex-direction: column; gap: 5px;
     }
     .chat-input-row {
-      display: flex; gap: 5px; align-items: center;
-    }
-    #chat-input {
-      padding: 6px 8px; font-size: 12px;
-    }
-    #btn-chat-send {
-      padding: 6px 10px; font-size: 12px; flex-shrink: 0;
+      display: flex; gap: 6px; align-items: center;
     }
 
     /* Общий нижний стек по центру карты (кнопка рандома + панель оценки) */
@@ -252,7 +246,7 @@
       bottom: 18px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(840px, calc(100% - 28px));
+      width: min(940px, calc(100% - 28px));
       z-index: 900;
       display: flex;
       flex-direction: column;
@@ -319,7 +313,7 @@
     }
     .dock-addr {
       font-size: 13px; font-weight: 700; color: #f8fafc;
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 310px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 340px;
     }
     .dock-colors {
       display: grid;
@@ -473,10 +467,15 @@
   <div id="map-wrap">
     <div id="map"></div>
 
-    <!-- Таблица игроков + фильтр участников слева сверху -->
+    <!-- Таблица игроков + фильтр участников слева на карте -->
     <div id="leaderboard-panel">
       <div class="lb-head">
-        <span class="lb-title">🏆 Игроки и прогресс</span>
+        <div class="row" style="gap:6px; min-width:0;">
+          <span class="lb-title">🏆 Игроки</span>
+          <span id="lb-online-pill" class="online-pill" title="Сейчас на карте">
+            <span class="online-dot"></span><span id="lb-online-count">1</span>
+          </span>
+        </div>
         <button id="btn-lb-toggle" class="btn-sm" title="Свернуть / развернуть">—</button>
       </div>
 
@@ -509,37 +508,38 @@
       </div>
     </div>
 
-    <!-- Чат в левом нижнем углу -->
-    <div id="chat-panel">
-      <div class="chat-head" id="chat-head">
-        <div class="chat-head-left">
-          <span class="chat-title">💬 Чат</span>
-          <span id="chat-unread" class="chat-unread-badge hidden">0</span>
-          <span id="chat-online-pill" class="online-pill" title="Никого нет онлайн">
-            <span class="online-dot"></span>
-            <span id="chat-online-count">0</span>
-          </span>
-        </div>
-        <button id="btn-chat-toggle" class="btn-sm" title="Свернуть / развернуть чат">—</button>
-      </div>
+    <!-- Сворачиваемый чат в правом верхнем углу карты (скрыт для гостей) -->
+    <div id="chat-widget" class="hidden">
+      <button id="chat-toggle-btn" title="Открыть командный чат">
+        <span>💬 Чат</span>
+        <span id="chat-unread-badge" class="chat-unread-badge hidden">0</span>
+      </button>
 
-      <div id="chat-body">
+      <div id="chat-box" class="hidden">
+        <div class="chat-header">
+          <div class="row" style="gap:6px;">
+            <span class="lb-title">💬 Чат команды</span>
+            <span class="online-pill" id="chat-online-pill" title="Участники онлайн">
+              <span class="online-dot"></span><span id="chat-online-count">1</span>
+            </span>
+          </div>
+          <button id="btn-chat-collapse" class="btn-sm" title="Свернуть чат">—</button>
+        </div>
+
         <div id="chat-messages" class="chat-messages">
           <div class="muted">Загрузка чата...</div>
         </div>
 
         <div id="chat-attach-bar" class="chat-attach-bar hidden">
-          <span id="chat-attach-label" class="chat-attach-label"></span>
-          <button id="btn-chat-unattach" class="btn-sm" title="Открепить дом">✕</button>
+          <span id="chat-attach-label" style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;"></span>
+          <button id="btn-chat-detach" class="btn-sm" style="padding:2px 6px;" title="Убрать прикреплённый дом">✕</button>
         </div>
 
         <div class="chat-input-wrap">
-          <div id="chat-readonly-note" class="muted" style="font-size:11px;">
-            Войдите по паролю справа, чтобы писать в чат.
-          </div>
-          <div id="chat-form-row" class="chat-input-row hidden">
-            <input type="text" id="chat-input" maxlength="500" placeholder="Сообщение или ссылка (Enter)..." autocomplete="off" />
-            <button id="btn-chat-send" class="btn-primary" title="Отправить">➤</button>
+          <div class="chat-input-row">
+            <button id="btn-chat-pin-cur" class="btn-sm" title="Прикрепить выбранный дом" disabled>📍</button>
+            <input type="text" id="chat-input" maxlength="1000" placeholder="Сообщение или ссылка..." autocomplete="off" />
+            <button id="btn-chat-send" class="btn-primary btn-sm" style="padding:7px 10px;">➤</button>
           </div>
           <div id="chat-err" class="err-text hidden" style="font-size:11px;"></div>
         </div>
@@ -567,7 +567,7 @@
             <span id="save-status" class="muted"></span>
           </div>
           <div class="row">
-            <button id="btn-share-dock" class="btn-sm" title="Прикрепить этот дом к сообщению в чате">💬 В чат</button>
+            <button id="btn-dock-share" class="btn-sm hidden" title="Кинуть ссылку на этот дом в чат">📍 В чат</button>
             <button id="btn-close-dock" class="btn-sm" title="Снять выделение (Esc)">✕</button>
           </div>
         </div>
@@ -675,7 +675,7 @@
           <h3 id="b-title">Дом</h3>
           <div class="muted" id="b-meta"></div>
         </div>
-        <button id="btn-share-panel" class="btn-sm" style="flex-shrink:0;" title="Прикрепить этот дом к сообщению в чате">💬 В чат</button>
+        <button id="btn-panel-share" class="btn-sm hidden" style="flex-shrink:0;" title="Отправить ссылку на этот дом в чат">📍 В чат</button>
       </div>
 
       <div id="disputed-banner" class="disputed-banner hidden">
@@ -738,16 +738,10 @@
     // ================= НАСТРОЙКИ =================
     const SUPABASE_URL = 'https://zzjitqmbhstglzdiampr.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_ZEGMRdNI279o7FCqN0B5hw_CTVgCJ4s';
-    const GEOJSON_FILES = [
-  './buildings.geojson',
-  './export2.geojson',
-  './drezna.geojson',
-  './likino-dulevo.geojson',
-  './kurovo.geojson'    
-];
+    const GEOJSON_FILES = ['./buildings.geojson']; // <-- верни сюда свои добавленные файлы пригородов!
     const DEFAULT_CITY = 'Орехово-Зуево';
     const DEFAULT_CENTER = [55.8067, 38.9618];
-    const MAX_CHAT_RENDERED = 200;
+    const CHAT_UI_LIMIT = 150;
     // =============================================
 
     const COLORS = {
@@ -768,9 +762,8 @@
     const dockEl = document.getElementById('rating-dock');
     const randomBarEl = document.getElementById('random-bar');
     const lbEl = document.getElementById('leaderboard-panel');
-    const chatEl = document.getElementById('chat-panel');
-
-    [dockEl, randomBarEl, lbEl, chatEl].forEach(el => {
+    const chatWidgetEl = document.getElementById('chat-widget');
+    [dockEl, randomBarEl, lbEl, chatWidgetEl].forEach(el => {
       L.DomEvent.disableClickPropagation(el);
       L.DomEvent.disableScrollPropagation(el);
     });
@@ -812,8 +805,8 @@
     const hiddenPlayers = new Set();
     let onlyMineMode = false;
     let highlightMineMode = false;
-    let randomMode = 'all';
 
+    let randomMode = 'all';
     let jumpMode = null;
     let jumpIndex = 0;
 
@@ -827,19 +820,24 @@
     let isSaving = false;
     let syncInProgress = false;
 
-    // Состояние чата и онлайна
-    const tabId = 't_' + Math.random().toString(36).slice(2, 10);
-    let presenceChannel = null;
-    let onlineUsers = new Set();
-    let onlineGuests = 0;
-
+    // Состояние приватного чата и онлайна
     const chatMessages = [];
     const chatMessageIds = new Set();
     let lastChatId = 0;
-    let chatUnread = 0;
+    let chatInitialized = false;
+    let chatLoading = false;
+    let chatOpen = false;
+    let unreadChatCount = 0;
+    let attachedBuilding = null;
     let chatSending = false;
-    let chatSyncInProgress = false;
-    let attachedBuilding = null; // { id, label }
+    let chatAvailable = true;
+    let chatPingChannel = null;
+
+    const presenceKey = 'tab_' + Math.random().toString(36).slice(2, 10);
+    let presenceChannel = null;
+    let presenceSubscribed = false;
+    const onlineUsers = new Set();
+    let onlineTotalCount = 1;
 
     function normalizeColor(c) {
       if (c === 'yellow') return 'orange';
@@ -863,31 +861,15 @@
       });
     }
 
-    function formatChatTime(iso) {
+    function formatShortTime(iso) {
       if (!iso) return '';
       const d = new Date(iso);
       if (isNaN(d.getTime())) return '';
       const now = new Date();
-      const sameDay = d.getDate() === now.getDate() && d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
-      if (sameDay) {
+      if (d.toDateString() === now.toDateString()) {
         return d.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
       }
       return d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-    }
-
-    function linkifyText(text) {
-      const escaped = escapeHtml(text);
-      return escaped.replace(/((?:https?:\/\/|www\.)[^\s<]+)/gi, raw => {
-        let url = raw;
-        let trail = '';
-        while (/[.,!?;:)\]]$/.test(url)) {
-          trail = url.slice(-1) + trail;
-          url = url.slice(0, -1);
-        }
-        if (!url) return raw;
-        const href = /^https?:\/\//i.test(url) ? url : 'https://' + url;
-        return `<a href="${href}" target="_blank" rel="noopener noreferrer" class="chat-link">${url}</a>${trail}`;
-      });
     }
 
     function cleanPlaceName(raw) {
@@ -990,19 +972,22 @@
       return normalizeColor(latest.color);
     }
 
-    // ---------- Онлайн-присутствие (Supabase Presence) ----------
-    function updateOnlineUI() {
-      const named = Array.from(onlineUsers).sort((a, b) => a.localeCompare(b, 'ru'));
-      const total = named.length + onlineGuests;
-      document.getElementById('chat-online-count').textContent = total;
-      const parts = [];
-      if (named.length > 0) parts.push('Онлайн: ' + named.join(', '));
-      if (onlineGuests > 0) parts.push(`гостей: ${onlineGuests}`);
-      document.getElementById('chat-online-pill').title = parts.length > 0 ? parts.join(' • ') : 'Нет подключений';
+    // ---------- Онлайн-статус (Supabase Realtime Presence) ----------
+    function updateOnlineBadges() {
+      const names = [...onlineUsers].sort((a, b) => a.localeCompare(b, 'ru'));
+      const tooltip = names.length > 0
+        ? `Онлайн (${onlineTotalCount}): ${names.join(', ')}`
+        : `Сейчас на карте: ${onlineTotalCount}`;
+      document.getElementById('lb-online-count').textContent = onlineTotalCount;
+      document.getElementById('chat-online-count').textContent = onlineTotalCount;
+      document.getElementById('lb-online-pill').title = tooltip;
+      document.getElementById('chat-online-pill').title = tooltip;
+      renderLeaderboard();
+      if (chatOpen) renderChatMessages(false);
     }
 
-    async function trackPresence() {
-      if (!presenceChannel) return;
+    async function pushMyPresence() {
+      if (!presenceChannel || !presenceSubscribed) return;
       try {
         await presenceChannel.track({
           user: currentUser || null,
@@ -1014,283 +999,300 @@
     }
 
     function initPresence() {
-      presenceChannel = db.channel('map-online-presence', {
-        config: { presence: { key: tabId } }
+      presenceChannel = db.channel('map-presence', {
+        config: { presence: { key: presenceKey } }
       });
 
-      const handleSync = () => {
-        const state = presenceChannel.presenceState();
-        const users = new Set();
-        let guests = 0;
-        Object.values(state).forEach(arr => {
-          arr.forEach(meta => {
-            if (meta && meta.user) users.add(meta.user);
-            else guests++;
-          });
-        });
-        onlineUsers = users;
-        onlineGuests = guests;
-        updateOnlineUI();
-        renderLeaderboard();
-      };
-
       presenceChannel
-        .on('presence', { event: 'sync' }, handleSync)
-        .on('presence', { event: 'join' }, handleSync)
-        .on('presence', { event: 'leave' }, handleSync)
-        .subscribe(async status => {
+        .on('presence', { event: 'sync' }, () => {
+          const state = presenceChannel.presenceState();
+          onlineUsers.clear();
+          let guests = 0;
+          Object.values(state).forEach(metas => {
+            const meta = Array.isArray(metas) ? metas[0] : null;
+            if (meta && meta.user) {
+              onlineUsers.add(meta.user);
+            } else {
+              guests++;
+            }
+          });
+          onlineTotalCount = Math.max(1, onlineUsers.size + guests);
+          updateOnlineBadges();
+        })
+        .subscribe(status => {
           if (status === 'SUBSCRIBED') {
-            await trackPresence();
+            presenceSubscribed = true;
+            pushMyPresence();
           }
         });
     }
 
-    // ---------- Чат ----------
-    function setChatCollapsed(collapsed) {
-      chatEl.classList.toggle('collapsed', collapsed);
-      document.getElementById('btn-chat-toggle').textContent = collapsed ? '+' : '—';
-      try { localStorage.setItem('oz_chat_collapsed', collapsed ? '1' : '0'); } catch {}
-      if (!collapsed) {
-        chatUnread = 0;
-        updateChatUnreadUI();
-        const list = document.getElementById('chat-messages');
-        list.scrollTop = list.scrollHeight;
+    // ---------- Приватный чат (только для авторизованных) ----------
+    function formatChatText(text) {
+      const urlRegex = /(https?:\/\/[^\s<>"']+)/gi;
+      const parts = String(text || '').split(urlRegex);
+      return parts.map(part => {
+        if (/^https?:\/\//i.test(part)) {
+          const m = part.match(/^(.*?)([.,!?;:)\]]*)$/);
+          const rawUrl = m ? m[1] : part;
+          const trail = m ? m[2] : '';
+          const safeUrl = escapeHtml(rawUrl);
+          const isImg = /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(rawUrl);
+          let html = `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="chat-link">${safeUrl}</a>`;
+          if (isImg) {
+            html += `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="chat-img-wrap"><img src="${safeUrl}" class="chat-img-preview" loading="lazy" onerror="this.parentElement.style.display='none'" /></a>`;
+          }
+          return html + escapeHtml(trail);
+        }
+        return escapeHtml(part);
+      }).join('');
+    }
+
+    function updateUnreadBadge() {
+      const badge = document.getElementById('chat-unread-badge');
+      badge.textContent = unreadChatCount > 99 ? '99+' : String(unreadChatCount);
+      badge.classList.toggle('hidden', unreadChatCount === 0 || chatOpen);
+    }
+
+    function setChatOpen(open) {
+      if (open && (!currentPass || !currentUser)) return;
+      chatOpen = open;
+      document.getElementById('chat-toggle-btn').classList.toggle('hidden', open);
+      document.getElementById('chat-box').classList.toggle('hidden', !open);
+      if (open) {
+        unreadChatCount = 0;
+        updateUnreadBadge();
+        renderChatMessages(true);
       }
     }
 
-    function updateChatUnreadUI() {
-      const badge = document.getElementById('chat-unread');
-      badge.textContent = chatUnread > 99 ? '99+' : String(chatUnread);
-      badge.classList.toggle('hidden', chatUnread <= 0);
+    function resetChatState() {
+      chatMessages.length = 0;
+      chatMessageIds.clear();
+      lastChatId = 0;
+      chatInitialized = false;
+      unreadChatCount = 0;
+      attachedBuilding = null;
+      setChatOpen(false);
+      updateAttachUI();
+      updateUnreadBadge();
+      showChatError('');
+      document.getElementById('chat-messages').innerHTML = '';
     }
 
-    document.getElementById('btn-chat-toggle').onclick = e => {
-      e.stopPropagation();
-      setChatCollapsed(!chatEl.classList.contains('collapsed'));
-    };
-    document.getElementById('chat-head').onclick = () => {
-      if (chatEl.classList.contains('collapsed')) {
-        setChatCollapsed(false);
-      }
-    };
-
-    try {
-      if (localStorage.getItem('oz_chat_collapsed') === '1') {
-        setChatCollapsed(true);
-      }
-    } catch {}
-
-    function updateChatAttachUI() {
-      const bar = document.getElementById('chat-attach-bar');
-      if (!attachedBuilding) {
-        bar.classList.add('hidden');
+    function renderChatMessages(forceScroll = false) {
+      if (!currentPass || !currentUser) return;
+      const wrap = document.getElementById('chat-messages');
+      if (!chatAvailable) {
+        wrap.innerHTML = '<div class="muted">Выполните SQL-скрипт закрытия чата (get_chat_messages) в Supabase.</div>';
         return;
       }
-      document.getElementById('chat-attach-label').textContent = '📍 ' + attachedBuilding.label;
-      bar.classList.remove('hidden');
-    }
-
-    function attachCurrentBuildingToChat() {
-      if (!selectedId) return;
-      const label = document.getElementById('b-title').textContent.trim() || selectedId;
-      attachedBuilding = { id: selectedId, label };
-      updateChatAttachUI();
-      if (chatEl.classList.contains('collapsed')) {
-        setChatCollapsed(false);
+      if (chatMessages.length === 0) {
+        wrap.innerHTML = '<div class="muted">Сообщений пока нет. Можно кидать ссылки на дома кнопкой «📍 В чат».</div>';
+        return;
       }
-      if (currentPass && currentUser) {
-        document.getElementById('chat-input').focus();
-      }
-    }
 
-    document.getElementById('btn-share-dock').onclick = attachCurrentBuildingToChat;
-    document.getElementById('btn-share-panel').onclick = attachCurrentBuildingToChat;
-    document.getElementById('btn-chat-unattach').onclick = () => {
-      attachedBuilding = null;
-      updateChatAttachUI();
-    };
+      const wasNearBottom = (wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight) < 80;
 
-    function createChatMsgNode(row) {
-      const isMine = Boolean(currentUser && row.username === currentUser);
-      const div = document.createElement('div');
-      div.className = 'chat-msg' + (isMine ? ' mine' : '');
-      div.dataset.id = String(row.id);
+      wrap.innerHTML = chatMessages.map(msg => {
+        const isMine = currentUser && msg.username === currentUser;
+        const isOnline = onlineUsers.has(msg.username);
+        const bodyHtml = msg.message ? `<div class="chat-msg-body">${formatChatText(msg.message)}</div>` : '';
+        let pinHtml = '';
+        if (msg.building_id) {
+          const hex = layersById[msg.building_id] ? COLORS[getBuildingColor(msg.building_id)].hex : '#64748b';
+          const label = msg.building_label || msg.building_id;
+          pinHtml = `
+            <button class="chat-pin-btn" data-bid="${escapeHtml(msg.building_id)}" title="Перейти к этому дому на карте">
+              <span class="dot" style="background:${hex}"></span>
+              <span class="chat-pin-text">📍 ${escapeHtml(label)}</span>
+            </button>
+          `;
+        }
+        return `
+          <div class="chat-msg ${isMine ? 'mine' : ''}">
+            <div class="chat-msg-head">
+              <span class="chat-msg-user">
+                ${isOnline ? '<span class="online-dot" title="Онлайн"></span>' : ''}
+                <span>${escapeHtml(msg.username)}</span>
+              </span>
+              <span>${escapeHtml(formatShortTime(msg.created_at))}</span>
+            </div>
+            ${bodyHtml}
+            ${pinHtml}
+          </div>
+        `;
+      }).join('');
 
-      const bldgHtml = row.building_id
-        ? `<div><button type="button" class="chat-bldg-chip" data-bid="${escapeHtml(row.building_id)}" title="Перейти к этому дому на карте">📍 <span>${escapeHtml(row.building_label || row.building_id)}</span></button></div>`
-        : '';
-
-      const textHtml = row.message
-        ? `<div class="chat-msg-text">${linkifyText(row.message)}</div>`
-        : '';
-
-      div.innerHTML = `
-        <div class="chat-msg-head">
-          <span class="chat-msg-user">${escapeHtml(row.username)}</span>
-          <span>${escapeHtml(formatChatTime(row.created_at))}</span>
-        </div>
-        ${bldgHtml}
-        ${textHtml}
-      `;
-
-      const chip = div.querySelector('.chat-bldg-chip');
-      if (chip) {
-        chip.onclick = () => {
-          const bid = chip.dataset.bid;
+      wrap.querySelectorAll('.chat-pin-btn[data-bid]').forEach(btn => {
+        btn.onclick = () => {
+          const bid = btn.dataset.bid;
           if (layersById[bid]) {
             selectBuilding(bid, true);
           } else {
-            showChatError('Дом не найден в текущем GeoJSON');
+            showChatError('Этот дом не найден в текущем файле карты');
           }
         };
-      }
-      return div;
-    }
+      });
 
-    function renderAllChatMessages() {
-      const wrap = document.getElementById('chat-messages');
-      if (chatMessages.length === 0) {
-        wrap.innerHTML = '<div class="muted">Сообщений пока нет.</div>';
-        return;
-      }
-      wrap.innerHTML = '';
-      chatMessages.forEach(row => wrap.appendChild(createChatMsgNode(row)));
-      wrap.scrollTop = wrap.scrollHeight;
-    }
-
-    function appendChatMessage(row, isLive = false) {
-      if (!row || row.id == null) return;
-      const numId = Number(row.id);
-      if (chatMessageIds.has(numId)) return;
-
-      chatMessageIds.add(numId);
-      if (numId > lastChatId) lastChatId = numId;
-
-      const wrap = document.getElementById('chat-messages');
-      const wasEmpty = chatMessages.length === 0;
-      const nearBottom = (wrap.scrollHeight - wrap.scrollTop - wrap.clientHeight) < 60;
-
-      chatMessages.push(row);
-      if (wasEmpty) wrap.innerHTML = '';
-      wrap.appendChild(createChatMsgNode(row));
-
-      while (chatMessages.length > MAX_CHAT_RENDERED) {
-        const removed = chatMessages.shift();
-        chatMessageIds.delete(Number(removed.id));
-        if (wrap.firstElementChild) wrap.removeChild(wrap.firstElementChild);
-      }
-
-      const isMine = Boolean(currentUser && row.username === currentUser);
-      if (isLive && !isMine && chatEl.classList.contains('collapsed')) {
-        chatUnread++;
-        updateChatUnreadUI();
-      } else if (nearBottom || isMine) {
+      if (forceScroll || wasNearBottom) {
         wrap.scrollTop = wrap.scrollHeight;
       }
     }
 
-    function showChatError(msg) {
-      const el = document.getElementById('chat-err');
-      if (!msg) {
-        el.textContent = '';
-        el.classList.add('hidden');
-        return;
+    function addChatMessage(row, isRealtime = false) {
+      if (!row || !row.id || chatMessageIds.has(row.id)) return false;
+      chatMessageIds.add(row.id);
+      if (row.id > lastChatId) lastChatId = row.id;
+      chatMessages.push(row);
+      chatMessages.sort((a, b) => a.id - b.id);
+      while (chatMessages.length > CHAT_UI_LIMIT) {
+        const dropped = chatMessages.shift();
+        chatMessageIds.delete(dropped.id);
       }
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      setTimeout(() => {
-        if (el.textContent === msg) el.classList.add('hidden');
-      }, 4000);
+      if (isRealtime && !chatOpen && row.username !== currentUser) {
+        unreadChatCount++;
+        updateUnreadBadge();
+      }
+      return true;
     }
 
-    async function loadInitialChat() {
+    function showChatError(text) {
+      const errEl = document.getElementById('chat-err');
+      if (!text) {
+        errEl.classList.add('hidden');
+        errEl.textContent = '';
+      } else {
+        errEl.textContent = text;
+        errEl.classList.remove('hidden');
+      }
+    }
+
+    function updateAttachUI() {
+      const bar = document.getElementById('chat-attach-bar');
+      if (!attachedBuilding) {
+        bar.classList.add('hidden');
+      } else {
+        document.getElementById('chat-attach-label').textContent = `📍 ${attachedBuilding.label}`;
+        bar.classList.remove('hidden');
+      }
+    }
+
+    function attachCurrentBuildingToChat() {
+      if (!selectedId || !currentPass || !currentUser) return;
+      const label = document.getElementById('b-title').textContent || selectedId;
+      attachedBuilding = { id: selectedId, label };
+      updateAttachUI();
+      setChatOpen(true);
+      document.getElementById('chat-input').focus();
+    }
+
+    function updateChatAuthUI() {
+      const loggedIn = Boolean(currentPass && currentUser);
+      chatWidgetEl.classList.toggle('hidden', !loggedIn);
+      document.getElementById('btn-dock-share').classList.toggle('hidden', !loggedIn);
+      document.getElementById('btn-panel-share').classList.toggle('hidden', !loggedIn);
+
+      if (!loggedIn) return;
+
+      document.getElementById('chat-input').disabled = chatSending;
+      document.getElementById('btn-chat-send').disabled = chatSending;
+      document.getElementById('btn-chat-pin-cur').disabled = !selectedId;
+    }
+
+    async function loadChatHistory(forceScroll = false, isRealtime = false) {
+      if (!currentPass || !currentUser || chatLoading) return;
+      chatLoading = true;
       try {
-        const { data, error } = await db
-          .from('chat_messages')
-          .select('*')
-          .order('id', { ascending: false })
-          .limit(MAX_CHAT_RENDERED);
-
-        if (error) throw error;
-        chatMessages.length = 0;
-        chatMessageIds.clear();
-        lastChatId = 0;
-
-        const ordered = (data || []).reverse();
-        ordered.forEach(row => {
-          chatMessages.push(row);
-          chatMessageIds.add(Number(row.id));
-          if (Number(row.id) > lastChatId) lastChatId = Number(row.id);
+        const { data, error } = await db.rpc('get_chat_messages', {
+          p_pass: currentPass,
+          p_after_id: chatInitialized ? lastChatId : 0,
+          p_limit: CHAT_UI_LIMIT
         });
-        renderAllChatMessages();
-      } catch (err) {
-        console.error('Chat load error:', err);
-        document.getElementById('chat-messages').innerHTML =
-          '<div class="muted">Чат не подключён (выполните SQL-скрипт в Supabase).</div>';
-      }
-    }
 
-    async function syncNewChatMessages() {
-      if (chatSyncInProgress) return;
-      chatSyncInProgress = true;
-      try {
-        let query = db.from('chat_messages').select('*').order('id', { ascending: true }).limit(MAX_CHAT_RENDERED);
-        if (lastChatId > 0) {
-          query = query.gt('id', lastChatId);
+        if (error) {
+          if (/заблокирован|неверный пароль/i.test(error.message)) {
+            clearSession(error.message);
+            return;
+          }
+          chatAvailable = false;
+          renderChatMessages(false);
+          return;
         }
-        const { data, error } = await query;
-        if (!error && data && data.length > 0) {
-          data.forEach(row => appendChatMessage(row, lastChatId > 0));
+
+        chatAvailable = true;
+        const rows = Array.isArray(data) ? data : [];
+        let added = 0;
+        rows.forEach(row => {
+          if (addChatMessage(row, isRealtime && chatInitialized)) added++;
+        });
+        chatInitialized = true;
+
+        if (added > 0 || forceScroll) {
+          renderChatMessages(forceScroll);
         }
-      } catch (err) {
-        console.warn('Chat sync error:', err);
+      } catch (e) {
+        console.warn('Chat load error:', e);
       } finally {
-        chatSyncInProgress = false;
+        chatLoading = false;
       }
     }
 
     async function sendChatMessage() {
-      if (chatSending) return;
-      if (!currentPass || !currentUser) return;
-
-      const input = document.getElementById('chat-input');
-      const text = input.value.trim();
+      if (!currentPass || !currentUser || chatSending) return;
+      const inputEl = document.getElementById('chat-input');
+      const text = inputEl.value.trim();
       if (!text && !attachedBuilding) return;
 
       chatSending = true;
       showChatError('');
-      document.getElementById('btn-chat-send').disabled = true;
+      updateChatAuthUI();
 
-      const payload = {
+      const { data, error } = await db.rpc('send_chat_message', {
         p_pass: currentPass,
         p_message: text,
         p_building_id: attachedBuilding ? attachedBuilding.id : null,
         p_building_label: attachedBuilding ? attachedBuilding.label : null
-      };
-
-      const { data, error } = await db.rpc('send_chat_message', payload);
+      });
 
       chatSending = false;
-      document.getElementById('btn-chat-send').disabled = false;
 
       if (error) {
         if (/заблокирован|неверный пароль/i.test(error.message)) {
           clearSession(error.message);
+        } else {
+          updateChatAuthUI();
         }
         showChatError(error.message);
         return;
       }
 
-      input.value = '';
+      inputEl.value = '';
       attachedBuilding = null;
-      updateChatAttachUI();
+      updateAttachUI();
+      updateChatAuthUI();
 
-      if (data) {
-        appendChatMessage(data, false);
+      if (data && data.id) {
+        addChatMessage(data, false);
+        renderChatMessages(true);
       }
-      input.focus();
+
+      // Отправляем пустой сигнал другим залогиненным вкладкам, чтобы мгновенно подгрузили новое сообщение
+      if (chatPingChannel) {
+        chatPingChannel.send({ type: 'broadcast', event: 'new_msg', payload: {} });
+      }
+      inputEl.focus();
     }
 
+    document.getElementById('chat-toggle-btn').onclick = () => setChatOpen(true);
+    document.getElementById('btn-chat-collapse').onclick = () => setChatOpen(false);
+    document.getElementById('btn-chat-detach').onclick = () => {
+      attachedBuilding = null;
+      updateAttachUI();
+    };
+    document.getElementById('btn-chat-pin-cur').onclick = attachCurrentBuildingToChat;
+    document.getElementById('btn-dock-share').onclick = attachCurrentBuildingToChat;
+    document.getElementById('btn-panel-share').onclick = attachCurrentBuildingToChat;
     document.getElementById('btn-chat-send').onclick = sendChatMessage;
     document.getElementById('chat-input').addEventListener('keydown', e => {
       if (e.key === 'Enter' && !e.shiftKey) {
@@ -1361,15 +1363,15 @@
       document.getElementById('chk-highlight-mine').checked = false;
       sessionStorage.removeItem('oz_map_pass');
       sessionStorage.removeItem('oz_map_user');
+      resetChatState();
       if (reasonText) {
         const msgEl = document.getElementById('auth-msg');
         msgEl.className = 'err-text';
         msgEl.textContent = reasonText;
       }
       updateAuthUI();
+      pushMyPresence();
       updateAllViews();
-      renderAllChatMessages();
-      trackPresence();
       if (selectedId) refreshSelectedCard(false);
     }
 
@@ -1381,11 +1383,6 @@
       document.getElementById('btn-lb-mine').classList.toggle('hidden', !loggedIn);
       document.getElementById('lb-highlight-wrap').classList.toggle('hidden', !loggedIn);
 
-      document.getElementById('chat-readonly-note').classList.toggle('hidden', loggedIn);
-      document.getElementById('chat-form-row').classList.toggle('hidden', !loggedIn);
-      document.getElementById('btn-share-dock').disabled = !loggedIn;
-      document.getElementById('btn-share-panel').disabled = !loggedIn;
-
       if (loggedIn) {
         document.getElementById('active-user-label').textContent = currentUser;
       }
@@ -1394,6 +1391,7 @@
       document.getElementById('reason').disabled = !loggedIn;
       document.getElementById('save-reason').disabled = !loggedIn || isSaving;
       updateRandomBarUI();
+      updateChatAuthUI();
     }
 
     async function doAuth(pass, username = null) {
@@ -1422,9 +1420,9 @@
         document.getElementById('name-step').classList.add('hidden');
         msgEl.textContent = '';
         updateAuthUI();
+        pushMyPresence();
         updateAllViews();
-        renderAllChatMessages();
-        trackPresence();
+        loadChatHistory(true, false);
         if (selectedId) refreshSelectedCard(true);
       } else if (data.status === 'need_username') {
         document.getElementById('name-step').classList.remove('hidden');
@@ -1508,6 +1506,9 @@
         });
       });
 
+      onlineUsers.forEach(u => {
+        if (countsByUser[u] === undefined) countsByUser[u] = 0;
+      });
       if (currentUser && countsByUser[currentUser] === undefined) {
         countsByUser[currentUser] = 0;
       }
@@ -1534,17 +1535,17 @@
         const rank = idx + 1;
         const pct = total > 0 ? ((item.count / total) * 100).toFixed(1) : '0.0';
         const isMine = currentUser && item.user === currentUser;
-        const isChecked = onlyMineMode ? isMine : !hiddenPlayers.has(item.user);
         const isOnline = onlineUsers.has(item.user);
+        const isChecked = onlyMineMode ? isMine : !hiddenPlayers.has(item.user);
         const rankClass = rank <= 3 ? `r${rank}` : '';
 
         return `
           <div class="lb-row ${isMine ? 'mine' : ''} ${isChecked ? '' : 'unchecked'}">
             <input type="checkbox" class="lb-chk" data-user="${escapeHtml(item.user)}" ${isChecked ? 'checked' : ''} title="Показывать/скрывать покрасы игрока" />
             <span class="lb-rank ${rankClass}">#${rank}</span>
-            <span class="lb-name" data-solo="${escapeHtml(item.user)}" title="${escapeHtml(item.user)} — клик, чтобы оставить на карте только этого игрока">
+            <span class="lb-name-wrap" data-solo="${escapeHtml(item.user)}" title="${escapeHtml(item.user)} — клик, чтобы оставить на карте только этого игрока">
               ${isOnline ? '<span class="online-dot" title="Сейчас на карте"></span>' : ''}
-              <span class="lb-name-txt">${escapeHtml(item.user)}${isMine ? ' (вы)' : ''}</span>
+              <span class="lb-name">${escapeHtml(item.user)}${isMine ? ' (вы)' : ''}</span>
             </span>
             <div class="lb-stats">
               <div class="lb-pct">${pct}%</div>
@@ -1575,7 +1576,7 @@
         };
       });
 
-      listEl.querySelectorAll('.lb-name').forEach(el => {
+      listEl.querySelectorAll('.lb-name-wrap').forEach(el => {
         el.onclick = () => {
           const target = el.dataset.solo;
           const alreadySolo = (!onlyMineMode && hiddenPlayers.size === allUsers.length - 1 && !hiddenPlayers.has(target))
@@ -1868,6 +1869,7 @@
       renderLeaderboard();
       updateJumpBarUI();
       updateRandomBarUI();
+      if (chatOpen) renderChatMessages(false);
     }
 
     function updateAllViews() {
@@ -2099,12 +2101,12 @@
       forceCanvasRedraw();
 
       if (zoomTo) {
-        const leftOpen = !lbEl.classList.contains('collapsed') || !chatEl.classList.contains('collapsed');
-        const leftPad = leftOpen ? 330 : 60;
+        const leftPad = lbEl.classList.contains('collapsed') ? 60 : 290;
+        const rightPad = chatOpen ? 360 : 40;
         map.fitBounds(layer.getBounds(), {
           maxZoom: 18,
           paddingTopLeft: [leftPad, 50],
-          paddingBottomRight: [40, 235]
+          paddingBottomRight: [rightPad, 235]
         });
       }
 
@@ -2146,6 +2148,7 @@
       document.getElementById('editor').classList.add('hidden');
       dockEl.classList.add('hidden');
       document.getElementById('empty-state').classList.remove('hidden');
+      updateChatAuthUI();
     }
 
     document.getElementById('btn-close-dock').onclick = deselectBuilding;
@@ -2391,12 +2394,12 @@
 
     document.getElementById('btn-sync').onclick = () => {
       syncMarks(true);
-      syncNewChatMessages();
+      if (currentPass && currentUser) loadChatHistory(false, true);
     };
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
         syncMarks(false);
-        syncNewChatMessages();
+        if (currentPass && currentUser) loadChatHistory(false, true);
       }
     });
 
@@ -2404,7 +2407,6 @@
     async function init() {
       const statusEl = document.getElementById('load-status');
       await restoreSession();
-      initPresence();
 
       try {
         statusEl.textContent = 'Загрузка контуров домов...';
@@ -2458,9 +2460,11 @@
         return;
       }
 
-      await Promise.all([syncMarks(true), loadInitialChat()]);
+      const tasks = [syncMarks(true)];
+      if (currentPass && currentUser) tasks.push(loadChatHistory(true, false));
+      await Promise.all(tasks);
+      initPresence();
 
-      // Realtime-подписка на разметку домов
       db.channel('marks-live')
         .on('postgres_changes', { event: '*', schema: 'public', table: 'building_marks' }, payload => {
           const row = payload.new;
@@ -2475,11 +2479,11 @@
         })
         .subscribe();
 
-      // Realtime-подписка на новые сообщения чата
-      db.channel('chat-live')
-        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'chat_messages' }, payload => {
-          if (payload && payload.new) {
-            appendChatMessage(payload.new, true);
+      // Пустой сигнал-пинг без текста: залогиненные вкладки по нему сами подтягивают новые сообщения через RPC
+      chatPingChannel = db.channel('chat-ping')
+        .on('broadcast', { event: 'new_msg' }, () => {
+          if (currentPass && currentUser) {
+            loadChatHistory(false, true);
           }
         })
         .subscribe();
@@ -2487,7 +2491,7 @@
       setInterval(() => {
         if (!document.hidden) {
           syncMarks(false);
-          syncNewChatMessages();
+          if (currentPass && currentUser) loadChatHistory(false, true);
         }
       }, 15000);
     }
