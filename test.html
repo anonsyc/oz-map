@@ -1060,6 +1060,21 @@
       }).join('');
     }
 
+    function formatCommentText(text) {
+      const urlRegex = /((?:https?:\/\/|www\.)[^\s<>"']+)/gi;
+      const parts = String(text || '').split(urlRegex);
+      return parts.map(part => {
+        if (/^(?:https?:\/\/|www\.)/i.test(part)) {
+          const m = part.match(/^(.*?)([.,!?;:)\]]*)$/);
+          const rawUrl = m ? m[1] : part;
+          const trail = m ? m[2] : '';
+          const hrefUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : 'https://' + rawUrl;
+          return `<a href="${escapeHtml(hrefUrl)}" target="_blank" rel="noopener noreferrer" class="chat-link">${escapeHtml(rawUrl)}</a>${escapeHtml(trail)}`;
+        }
+        return escapeHtml(part);
+      }).join('');
+    }
+
     function updateUnreadBadge() {
       const badge = document.getElementById('chat-unread-badge');
       badge.textContent = unreadChatCount > 99 ? '99+' : String(unreadChatCount);
@@ -2016,7 +2031,7 @@
         const cfg = COLORS[item.color];
         const isMine = currentUser && item.user === currentUser;
         const note = item.reason
-          ? `<div class="vote-reason">${escapeHtml(item.reason)}</div>`
+          ? `<div class="vote-reason">${formatCommentText(item.reason)}</div>`
           : '<div class="muted">Без комментария</div>';
         return `
           <div class="vote-item ${isMine ? 'mine' : ''}" style="border-left-color:${cfg.uiHex}">
@@ -2049,7 +2064,7 @@
         const cKey = normalizeColor(item.color);
         const cfg = COLORS[cKey];
         const statusText = cKey === 'gray' ? 'Сбросил свой голос' : cfg.label;
-        const note = item.reason ? `<div class="vote-reason">${escapeHtml(item.reason)}</div>` : '';
+        const note = item.reason ? `<div class="vote-reason">${formatCommentText(item.reason)}</div>` : '';
         return `
           <div class="vote-item" style="border-left-color:${cfg.uiHex}">
             <div class="vote-head">
