@@ -579,7 +579,7 @@
         <div class="dock-colors" id="color-buttons"></div>
 
         <div class="dock-reason-row">
-          <textarea id="reason" maxlength="500" placeholder="Причина / комментарий к оценке (до 500 симв.) — Ctrl+Enter для сохранения"></textarea>
+          <textarea id="reason" maxlength="1000" placeholder="Причина / комментарий к оценке (до 1000 симв.) — Ctrl+Enter для сохранения"></textarea>
           <button class="btn-primary" id="save-reason">Сохранить комментарий</button>
         </div>
       </div>
@@ -1040,39 +1040,65 @@
     }
 
     // ---------- Приватный чат (только для авторизованных) ----------
-    function formatChatText(text) {
-      const urlRegex = /(https?:\/\/[^\s<>"']+)/gi;
+    function formatDisplayUrl(parsed) {
+      const host = parsed.hostname.replace(/^www\./i, '');
+      const isHome = (parsed.pathname === '/' || parsed.pathname === '') && !parsed.search && !parsed.hash;
+      if (isHome) return host;
+
+      let rest = parsed.pathname + parsed.search + parsed.hash;
+      try {
+        rest = decodeURIComponent(rest);
+      } catch {
+        // оставляем сырой путь при нестандартной кодировке
+      }
+
+      const maxRest = 24;
+      if (rest.length <= maxRest) return host + rest;
+      return host + rest.slice(0, maxRest - 1) + '…';
+    }
+
+    function formatRichText(text, allowImgPreview = false) {
+      const urlRegex = /((?:https?:\/\/|www\.)[^\s<>"'`]+)/gi;
       const parts = String(text || '').split(urlRegex);
       return parts.map(part => {
-        if (/^https?:\/\//i.test(part)) {
-          const m = part.match(/^(.*?)([.,!?;:)\]]*)$/);
-          const rawUrl = m ? m[1] : part;
-          const trail = m ? m[2] : '';
-          const safeUrl = escapeHtml(rawUrl);
-          const isImg = /\.(png|jpe?g|webp|gif)(\?.*)?$/i.test(rawUrl);
-          let html = `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="chat-link">${safeUrl}</a>`;
-          if (isImg) {
-            html += `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="chat-img-wrap"><img src="${safeUrl}" class="chat-img-preview" loading="lazy" onerror="this.parentElement.style.display='none'" /></a>`;
-          }
-          return html + escapeHtml(trail);
+        if (!/^(?:https?:\/\/|www\.)/i.test(part)) {
+          return escapeHtml(part);
         }
-        return escapeHtml(part);
+
+        const m = part.match(/^(.*?)([.,!?;:)\]]*)$/);
+        const rawUrl = m ? m[1] : part;
+        const trail = m ? m[2] : '';
+        const candidate = /^https?:\/\//i.test(rawUrl) ? rawUrl : 'https://' + rawUrl;
+
+        let parsed;
+        try {
+          parsed = new URL(candidate);
+        } catch {
+          return escapeHtml(part);
+        }
+
+        if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+          return escapeHtml(part);
+        }
+
+        const safeHref = escapeHtml(parsed.href);
+        const displayText = escapeHtml(formatDisplayUrl(parsed));
+        let html = `<a href="${safeHref}" target="_blank" rel="noopener noreferrer" class="chat-link" title="${safeHref}">${displayText}</a>`;
+
+        if (allowImgPreview && /\.(png|jpe?g|webp|gif)$/i.test(parsed.pathname)) {
+          html += `<a href="${safeHref}" target="_blank" rel="noopener noreferrer" class="chat-img-wrap"><img src="${safeHref}" class="chat-img-preview" loading="lazy" onerror="this.parentElement.style.display='none'" /></a>`;
+        }
+
+        return html + escapeHtml(trail);
       }).join('');
     }
 
+    function formatChatText(text) {
+      return formatRichText(text, true);
+    }
+
     function formatCommentText(text) {
-      const urlRegex = /((?:https?:\/\/|www\.)[^\s<>"']+)/gi;
-      const parts = String(text || '').split(urlRegex);
-      return parts.map(part => {
-        if (/^(?:https?:\/\/|www\.)/i.test(part)) {
-          const m = part.match(/^(.*?)([.,!?;:)\]]*)$/);
-          const rawUrl = m ? m[1] : part;
-          const trail = m ? m[2] : '';
-          const hrefUrl = /^https?:\/\//i.test(rawUrl) ? rawUrl : 'https://' + rawUrl;
-          return `<a href="${escapeHtml(hrefUrl)}" target="_blank" rel="noopener noreferrer" class="chat-link">${escapeHtml(rawUrl)}</a>${escapeHtml(trail)}`;
-        }
-        return escapeHtml(part);
-      }).join('');
+      return formatRichText(text, false);
     }
 
     function updateUnreadBadge() {
